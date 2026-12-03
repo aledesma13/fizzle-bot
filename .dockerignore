@@ -1,0 +1,7 @@
+# Nada de secretos ni sesiones dentro de la imagen.
+.env
+session/
+node_modules/
+.git/
+docs/
+*.log

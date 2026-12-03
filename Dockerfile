@@ -1,0 +1,33 @@
+# Imagen del bot. Funciona en x86 (tu PC) y en ARM (Oracle Ampere): la imagen base de Node es multiplataforma.
+#
+#   docker compose up -d --build                     -> construye y arranca
+#   docker build --target test .                     -> corre todas las pruebas dentro de la imagen
+
+# ---- Base: Node 22 + FFmpeg + dependencias de producción ----
+FROM node:22-bookworm-slim AS base
+
+# FFmpeg de Debian (trae libwebp y libopus). tini reenvía las señales para que el cierre ordenado funcione.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg tini \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY src ./src
+
+# ---- Pruebas: unitarias e integración con el FFmpeg real de la imagen ----
+FROM base AS test
+COPY test ./test
+RUN npm test
+
+# ---- Final: lo que corre en el servidor ----
+FROM base AS runtime
+# /data guarda la sesión de WhatsApp (volumen). El usuario "node" no es root.
+RUN mkdir -p /data/session && chown -R node:node /data && chmod 700 /data/session
+USER node
+ENV SESSION_DIR=/data/session
+VOLUME ["/data"]
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["node", "src/index.js"]

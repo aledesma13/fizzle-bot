@@ -1,0 +1,32 @@
+# Arranque en el servidor:  docker compose up -d --build
+# Ver logs (y el QR la primera vez):  docker compose logs -f
+services:
+  bot:
+    build:
+      context: .
+      target: runtime
+    image: fizzlebot:latest
+    container_name: fizzlebot
+    restart: unless-stopped          # vuelve solo si se cae o si el servidor se reinicia
+    env_file: .env                    # tus números y ajustes; nunca entra en la imagen
+    environment:
+      SESSION_DIR: /data/session
+    volumes:
+      - session:/data                 # la sesión sobrevive a reinicios y actualizaciones
+    # --- Endurecimiento: permisos mínimos ---
+    read_only: true                   # el sistema de archivos del contenedor es de solo lectura
+    tmpfs:
+      - /tmp:size=256m,mode=1777      # videos temporales en memoria: desaparecen al reiniciar
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+
+volumes:
+  session:

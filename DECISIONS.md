@@ -1,0 +1,115 @@
+# Registro de decisiones
+
+Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA` · `DESCARTADA`.
+
+---
+
+## D-001 — Proyecto base
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA
+- **Decisión:** proyecto propio y pequeño que reutiliza, con su aviso MIT, piezas de DavidRamirez206 (FFmpeg, video→WebP, lector WebP) y de coelhobugado (formato del mensaje con sonido, sidecar, versión de WhatsApp Web).
+- **Alternativas consideradas:** bifurcar DavidRamirez206 y endurecerlo; bifurcar coelhobugado y recortarlo.
+- **Justificación:** de David, lo bien hecho y probado; de coelho, solo el formato más completo. Sin auto-actualización, descargadores, grupos ni persistencia.
+- **Consecuencias:** ~780 líneas de código propio (frente a 3.000–5.300). Los cambios de WhatsApp los aplicamos nosotros, revisados. Avisos de licencia en `THIRD_PARTY_NOTICES.md`.
+
+## D-002 — Formato del mensaje con sonido
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA — validado en teléfono real el 2026-12-03 (suena)
+- **Decisión:** `wrapped` (envoltorio 134 + `streamingSidecar`) por defecto; `simple` (campo 26 directo) disponible con `STICKER_FORMAT=simple`.
+- **Justificación:** es el formato más completo y el único con pruebas declaradas en 2 plataformas.
+- **Consecuencias:** las pruebas automáticas confirman que el mensaje se arma como se espera y que el sidecar coincide con el cifrado de Baileys. Que **suene** en un teléfono solo se sabrá en la prueba real (Etapa 4). Nota: ambos formatos usan el mismo audio con sidecar; el `simple` no es idéntico al de David (él no usa sidecar y marca `ptt: true`).
+
+## D-003 — Versión de Baileys
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA
+- **Decisión:** `@whiskeysockets/baileys` **7.0.0** exacta (sin `^`), y consulta de la versión actual de WhatsApp Web al conectar (evita el error 405).
+- **Consecuencias:** verificado con pruebas que el parche del codificador funciona en 7.0.0, incluida la copia a los otros dispositivos (`deviceSentMessage`). Actualizar Baileys será una decisión explícita, nunca automática.
+
+## D-004 — Docker
+- **Fecha:** 2026-12-03
+- **Estado:** ACORDADA
+- **Decisión:** instalación directa en la PC para pruebas; Dockerfile endurecido solo para el VPS (Etapa 5).
+- **Actualización:** implementado en D-012.
+
+## D-005 — FFmpeg y Node 22 en tu PC
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA (FFmpeg 9.1 de gyan.dev instalado por el usuario con winget)
+- **Node 22:** ya estaba instalado en Volta (22.22.2). `package.json` lo fija, así que en la carpeta del proyecto se usa solo. No hizo falta instalar nada.
+- **FFmpeg:** 9.1 full build (gyan.dev), con libwebp y libopus. Verificado.
+- **Consecuencias:** las 36 pruebas corren completas (sin omitidas).
+
+## D-006 — Decisiones menores tomadas de forma autónoma
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA (fáciles de cambiar si no te gustan)
+- **Sin pino:** Baileys recibe un logger mudo propio (10 líneas). Una dependencia menos y Baileys no escribe datos de mensajes en los logs.
+- **Video sin audio:** se rechaza con un mensaje claro (no se envía un sticker mudo).
+- **Video demasiado largo:** se rechaza con un mensaje (no se recorta). Así el límite de duración también protege la CPU.
+- **Solo MP4/MOV:** FFmpeg se fuerza a leer MP4 (`-f mov`) y solo archivos locales (`-protocol_whitelist file`).
+- **Números no autorizados:** no reciben ninguna respuesta, para que el bot no revele que existe.
+- **Cola:** un video a la vez y hasta 3 esperando (`MAX_QUEUE`); si se llena, se avisa.
+- **Sin comando:** cualquier video del número autorizado se convierte (no hace falta escribir `!a`).
+
+## D-007 — Escalones de baja resolución para videos difíciles
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA
+- **Problema:** con el peor caso medido (ruido puro, 10 s) ningún escalón de calidad bajaba de 500 KB y el bot respondía con un error.
+- **Decisión:** 4 escalones finales con resolución de trabajo 384/320/256, ampliados de vuelta a 512 (el sticker se ve del mismo tamaño, más suave).
+- **Alternativas consideradas:** recortar el video automáticamente (cambia lo que pidió el usuario); planificador por muestreo como el de David (~200 líneas más).
+- **Consecuencias:** en el peor caso tarda más (~20 s en esta PC), pero siempre entrega el sticker. Los videos normales nunca llegan a esos escalones.
+
+## D-008 — Videos HD llegaban duplicados
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA
+- **Problema (comprobado en la prueba real):** un video enviado una vez generó dos stickers. El log de diagnóstico mostró que WhatsApp manda el video normal (480x848) y, ~1,5 s después, la copia HD (720x1280) como `associatedChildMessage`.
+- **Decisión:** ignorar el mensaje asociado y procesar solo el primero.
+- **Alternativa considerada:** esperar la copia HD y procesar esa (más calidad, pero más espera y más lógica). El sticker se reduce a 512 px, así que la diferencia es pequeña.
+- **Consecuencias:** un video = un sticker. Prueba unitaria añadida.
+
+## Registro de la prueba real (Etapa 4)
+- **2026-12-03:** cuenta del bot vinculada por QR. Reconexión sin QR tras reiniciar: OK.
+- **Sticker con sonido (formato `wrapped`):** llega como sticker y **suena** (confirmado por el usuario). Dispositivo/s: pendiente de anotar.
+- **Varios números autorizados:** funciona (5 números en `.env`).
+- **Pendiente:** video sin audio, video > 10 s, archivo pesado, número no autorizado, iPhone/WhatsApp Web, corte de internet.
+
+## D-009 — Recorte, fluidez y mejoras de calidad
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA (pedida por el usuario: "recórtalos a 10 s y aplica mejoras para los fps")
+- **Recorte:** videos de hasta `MAX_SECONDS + 1 s` se recortan a `MAX_SECONDS`; más largos se rechazan. Motivo: WhatsApp redondea la duración (un video "de 10 s" medía 10,5 s en la prueba real).
+- **Fluidez primero:** la escalera baja primero la calidad y después los fps (15 → 12 → 10 → 8 → 6). En un sticker pequeño se nota más el movimiento entrecortado que la compresión.
+- **Nunca más fps que el original:** un video de 10 fps no se convierte a 15 fps (repetir cuadros solo agrega peso).
+- **Menos codificaciones:** si un intento pesa mucho más del límite, se saltan escalones; los clips de más de 7 s empiezan en el tercer escalón.
+- **Audio sin "clic":** fundido de 20 ms al inicio y 80 ms al final, para que no suene un golpe cada vez que el sticker se repite.
+- **Reacción ⏳:** el bot reacciona al video mientras lo procesa y quita la reacción al terminar.
+- **DEBUG desactivado** de nuevo tras resolver D-008 (se puede activar en `.env`).
+- **Medición (mismos videos sintéticos que antes):** 10 s normal: 12 fps en 9,1 s (antes 10 fps en 6,8 s); 6 s normal: 15 fps calidad 50 (antes 45); peor caso 10 s: 15,4 s (antes 20,4 s). Más fluido a cambio de unos segundos en clips largos.
+
+## D-010 — Que el sticker parezca uno normal ("FizzleBot")
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA (paso 1). Paso 2 pendiente: comparar con un sticker oficial con sonido.
+- **Decisión (opción C acordada):**
+  1. El sticker llega suelto, sin citar el video (`REPLY_TO_MESSAGE=false`). Los mensajes de error sí citan, para saber a qué video se refieren.
+  2. Recorte al centro para llenar el cuadrado (`STICKER_FIT=fill`; `full` vuelve al video completo con bordes transparentes).
+  3. Datos del paquete en el EXIF del WebP: nombre **FizzleBot** (`STICKER_PACK_NAME`), autor opcional (`STICKER_PUBLISHER`), emoji 🔊. Se reservan 4 KB bajo el límite de 500 KB.
+  4. Diagnóstico con `DEBUG=true`: estructura de los stickers recibidos (campos protobuf, bloques del WebP, datos del paquete), sin enlaces ni claves.
+- **Código reutilizado:** EXIF adaptado de wa-sound-sticker (MIT, @alkhrzmy); aviso en `THIRD_PARTY_NOTICES.md`.
+- **Observación de la prueba real (antes de este cambio):** videos reales de 10 s tardaron ~24 s y salieron a 8–10 fps con 5 codificaciones. Los videos de teléfono comprimen peor que los sintéticos; posible mejora futura.
+
+## D-011 — Encuadre automático según el video
+- **Fecha:** 2026-12-03
+- **Estado:** IMPLEMENTADA. Pruebas unitarias e integración OK; prueba real pendiente.
+- **Problema:** el recorte al centro (`fill`) queda bien en videos verticales u horizontales normales, pero en videos muy alargados (panorámicas, capturas de pantalla estrechas) corta lo importante.
+- **Decisión:** `STICKER_FIT=auto` (nuevo valor por defecto).
+  - Si el lado largo mide más del doble que el corto (relación > 2:1), usa `full` (video completo con bordes transparentes).
+  - Si no, usa `fill` (recorte al centro).
+  - El pie del video manda sobre la regla: si contiene «completo», «entero» o «full» fuerza `full`; si contiene «llenar», «recortar», «cuadrado» o «fill» fuerza `fill`. Mayúsculas y tildes no importan.
+- **Consecuencias:** no hay que tocar el `.env` para cada video. Un 9:16 de teléfono (1,78) sigue recortándose; para verlo entero hay que escribir «completo» en el pie. El log indica qué encuadre se usó.
+
+## D-012 — Servidor 24/7: Oracle Cloud Always Free + Docker
+- **Fecha:** 2026-12-03
+- **Estado:** ACORDADA. Imagen probada en Docker (x86 y ARM emulado); despliegue real pendiente (lo hace el usuario con la guía).
+- **Alternativas evaluadas:** Oracle Always Free (ARM), Google Cloud e2-micro (1 GB, CPU compartida y débil para FFmpeg), teléfono o Raspberry Pi en casa. Los servicios gratuitos que se "duermen" (Render, etc.) no sirven para un bot siempre conectado.
+- **Decisión:** Oracle Ampere A1 con **2 OCPU / 12 GB**, dentro del límite oficial (4/24) y del reportado en 2026 (2/12, no confirmado por Oracle). Ubuntu 24.04 + Docker de los repositorios de Ubuntu.
+- **Imagen:** `node:22-bookworm-slim` + FFmpeg 5.1 de Debian. Etapa `test` que corre las 51 pruebas; etapa `runtime` con usuario `node`, `tini`, sesión en `/data`.
+- **Endurecimiento (compose.yaml):** `read_only`, `/tmp` en tmpfs de 256 MB, `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, 1 GB de RAM, logs rotados. Sin puertos publicados.
+- **Código en GitHub:** repositorio **privado** del usuario (autorizado el 2026-12-03). El servidor lo clona con una deploy key de solo lectura. `.env` y `session/` nunca se suben.
+- **Riesgos:** Oracle puede reclamar máquinas inactivas (CPU p95 < 20 % en 7 días); se mitiga con la guía para recrearla. En la nueva máquina se escanea un QR nuevo: la sesión no se copia.
