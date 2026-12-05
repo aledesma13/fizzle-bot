@@ -150,16 +150,31 @@ chmod +x ~/.termux/boot/fizzlebot
 
 **Prueba:** reinicia el celular, no abras nada, y manda un video al bot. Debe responder solo. Termux deja una notificación fija ("wake lock"): es normal y es lo que lo mantiene despierto.
 
-## 10. Uso diario
+## 10. Uso diario: el comando `bot`
 
-| Quiero… | Comando (en Termux) |
+Instálalo una vez: `ln -sf ~/fizzlebot/scripts/bot $PREFIX/bin/bot`.
+
+| Escribes en Termux | Qué hace |
 |---|---|
-| Ver logs en vivo | `tail -f ~/fizzlebot/logs/bot.log` |
-| Ver arranques y caídas | `grep -- '----' ~/fizzlebot/logs/bot.log` |
-| Detener el bot | `pkill -f termux-start.sh; pkill -f "node src/index.js"` |
-| Arrancarlo a mano en segundo plano | `cd ~/fizzlebot && nohup ./scripts/termux-start.sh --fondo >/dev/null 2>&1 &` |
-| Actualizar a la última versión | detenerlo, luego `cd ~/fizzlebot && git pull && npm ci --omit=dev --omit=peer --ignore-scripts`, y arrancarlo |
-| Liberar la "wake lock" | `termux-wake-unlock` |
+| `bot` | ¿Está corriendo? ¿En modo rápido o lento? Últimos stickers |
+| `bot iniciar` | Lo arranca (o reinicia) en segundo plano |
+| `bot detener` | Lo detiene |
+| `bot log` | Log en vivo (Ctrl+C para salir; el bot sigue) |
+
+Prueba rápida sin Termux: mándale "hola" al bot por WhatsApp; si responde con instrucciones, está vivo.
+
+### Modo rápido: arráncalo desde la pantalla
+
+Android reparte los núcleos según de dónde nace cada proceso, y sin root no se puede cambiar después:
+
+| Cómo se arrancó | Núcleos | Mismo video de 4,2 s (4 intentos) |
+|---|---|---|
+| Por SSH o Termux:Boot (`background`) | 0-3 o menos, solo los lentos (1,7 GHz) | 34,8 s |
+| Escribiendo `bot iniciar` con Termux **en pantalla** (`top-app`) | 0-7, incluidos los rápidos (2,36 GHz) | **20,4 s** |
+
+Medido en un Huawei P20 lite. El sticker sale idéntico; solo cambia el tiempo. Por eso, después de reiniciar el celular (Termux:Boot lo arranca en modo lento), abre Termux y escribe `bot iniciar`. `bot` te dice en qué modo está.
+
+Actualizar: desde la PC se envía el código con `git push celular main`; luego `bot iniciar` en el celular.
 
 ## Seguridad en el celular
 

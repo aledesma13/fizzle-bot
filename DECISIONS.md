@@ -130,3 +130,12 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Decisión:** se mantiene la escalera actual: baja fps (hasta 10) antes de bajar la resolución. Se descartó un modo «fluido» (15 fps a 384 px).
 - **Medido el mismo día:** el resultado no depende del aparato ni de los hilos (sticker idéntico con 1, 2, 4 u 8 hilos); solo cambia el tiempo. `FFMPEG_THREADS=4` convierte ~1,5x más rápido que 2 (20 s contra 29 s en el peor caso, Docker con 4 CPU).
 - **Medido en el celular (Huawei P20 lite, Node 26, FFmpeg 9.1 de Termux, 2026-12-05):** las 51 pruebas pasan. Peor caso (10 s con mucho movimiento): ~54–63 s; video corto normal: ~6–12 s. Cambiar los hilos (2, 4, 8) no cambia el tiempo en el celular, así que allí se usa 2.
+
+## D-015 — Velocidad en el celular: núcleos según el grupo de Android
+- **Fecha:** 2026-12-05
+- **Estado:** IMPLEMENTADA (sin cambios en la conversión).
+- **Hallazgo:** Android pone en el grupo `background` (núcleos 0-3, los lentos de 1,7 GHz, y a veces solo 2-3) a los procesos que nacen por SSH o Termux:Boot. Los que nacen desde una terminal de Termux visible quedan en `top-app` (núcleos 0-7, incluidos los rápidos de 2,36 GHz). Sin root no se puede mover un proceso después.
+- **Medido (mismo video de 4,2 s, 4 codificaciones, mismo resultado):** 34,8 s en `background`, 20,4 s en `top-app`.
+- **Descartado:** codificar intentos en paralelo (implementado y medido en el celular: más lento, 90 s contra 71 s en el peor caso, porque los intentos se pelean por los mismos núcleos lentos). Se eliminó el código a pedido del usuario.
+- **Decisión:** arrancar el bot con `bot iniciar` desde Termux en pantalla. Termux:Boot sigue como respaldo tras un reinicio (modo lento hasta que se reinicie desde la pantalla). Atajo `scripts/bot` (estado, iniciar, detener, log).
+- **Pendiente:** verificar que `top-app` se mantiene con la pantalla apagada.
