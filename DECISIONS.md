@@ -122,3 +122,10 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Verificado:** instalación con `npm ci --omit=dev --omit=peer --ignore-scripts` no instala `sharp` (no compila en Android y el bot no la usa); las 51 pruebas pasan sin ella (Linux/Docker).
 - **No verificado:** que el FFmpeg de Termux traiga libwebp y libopus (el bot lo comprueba al arrancar), la velocidad del celular y que Android no mate el proceso en cada marca.
 - **Oracle (D-012):** queda como opción futura; los archivos Docker siguen sirviendo para cualquier servidor Linux.
+
+## D-014 — Nitidez antes que fps
+- **Fecha:** 2026-12-05
+- **Estado:** ACORDADA (opción A).
+- **Problema:** con el límite de 500 KB de WhatsApp, un video largo con movimiento no puede tener a la vez 15 fps y 512 px nítidos.
+- **Decisión:** se mantiene la escalera actual: baja fps (hasta 10) antes de bajar la resolución. Se descartó un modo «fluido» (15 fps a 384 px).
+- **Medido el mismo día:** el resultado no depende del aparato ni de los hilos (sticker idéntico con 1, 2, 4 u 8 hilos); solo cambia el tiempo. `FFMPEG_THREADS=4` convierte ~1,5x más rápido que 2 (20 s contra 29 s en el peor caso, Docker con 4 CPU).
