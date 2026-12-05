@@ -1,0 +1,51 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atajo para manejar FizzleBot en Termux.
+#   bot estado     ¿está corriendo? últimos eventos
+#   bot iniciar    (re)arranca el bot en segundo plano
+#   bot detener    lo detiene
+#   bot log        log en vivo (Ctrl+C para salir; el bot sigue)
+set -u
+DIR="$HOME/fizzlebot"
+LOG="$DIR/logs/bot.log"
+
+# Los patrones con [ ] evitan que pgrep encuentre a este mismo comando.
+pids() { pgrep -f "[t]ermux-start.sh"; pgrep -f "[n]ode src/index.js"; }
+
+estado() {
+  local p
+  p=$(pgrep -f "[n]ode src/index.js" | head -1)
+  if [ -n "$p" ]; then
+    local grupo nucleos
+    grupo=$(cat "/proc/$p/cpuset" 2>/dev/null)
+    nucleos=$(grep Cpus_allowed_list "/proc/$p/status" 2>/dev/null | cut -f2)
+    echo "✅ Bot corriendo (núcleos: $nucleos, grupo: ${grupo#/})"
+    [ "$grupo" = "/top-app" ] || echo "   Está en modo lento. Para el rápido: abre Termux en pantalla y escribe: bot iniciar"
+  else
+    echo "❌ Bot detenido. Arráncalo con: bot iniciar"
+  fi
+  [ -f "$LOG" ] && grep -E "Conectado|Sticker enviado|rechazado|ERROR|Escanea|terminó" "$LOG" | tail -4
+}
+
+detener() {
+  local p
+  for p in $(pids); do kill "$p" 2>/dev/null; done
+  sleep 2
+  echo "Bot detenido."
+}
+
+iniciar() {
+  [ -n "$(pids)" ] && detener >/dev/null
+  cd "$DIR" || exit 1
+  nohup ./scripts/termux-start.sh --fondo >/dev/null 2>&1 &
+  echo "Arrancando..."
+  sleep 8
+  estado
+}
+
+case "${1:-estado}" in
+  estado) estado ;;
+  iniciar|reiniciar) iniciar ;;
+  detener) detener ;;
+  log) tail -n 30 -f "$LOG" ;;
+  *) echo "Uso: bot [estado|iniciar|detener|log]" ;;
+esac
