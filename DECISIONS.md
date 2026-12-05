@@ -129,3 +129,4 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Problema:** con el límite de 500 KB de WhatsApp, un video largo con movimiento no puede tener a la vez 15 fps y 512 px nítidos.
 - **Decisión:** se mantiene la escalera actual: baja fps (hasta 10) antes de bajar la resolución. Se descartó un modo «fluido» (15 fps a 384 px).
 - **Medido el mismo día:** el resultado no depende del aparato ni de los hilos (sticker idéntico con 1, 2, 4 u 8 hilos); solo cambia el tiempo. `FFMPEG_THREADS=4` convierte ~1,5x más rápido que 2 (20 s contra 29 s en el peor caso, Docker con 4 CPU).
+- **Medido en el celular (Huawei P20 lite, Node 26, FFmpeg 9.1 de Termux, 2026-12-05):** las 51 pruebas pasan. Peor caso (10 s con mucho movimiento): ~54–63 s; video corto normal: ~6–12 s. Cambiar los hilos (2, 4, 8) no cambia el tiempo en el celular, así que allí se usa 2.

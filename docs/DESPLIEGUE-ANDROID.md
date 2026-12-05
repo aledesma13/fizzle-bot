@@ -115,7 +115,7 @@ Pon `ALLOWED_NUMBERS` igual que en tu PC y ajusta estos valores para el celular:
 
 ```ini
 DEBUG=false
-FFMPEG_THREADS=4            # medido: 4 hilos ~1,5x más rápido que 2, misma calidad; 8 no mejora
+FFMPEG_THREADS=2            # medido en un P20 lite: 2, 4 u 8 hilos tardan lo mismo (~62 s en el peor caso)
 FFMPEG_TIMEOUT_SECONDS=180  # el celular es más lento que la PC: margen para que no corte un video largo
 ```
 En nano: `Ctrl+O`, `Enter`, `Ctrl+X` (en el teclado de Termux, `Ctrl` está en la fila de teclas extra).
