@@ -4,6 +4,8 @@
 #   bot iniciar    (re)arranca el bot en segundo plano
 #   bot detener    lo detiene
 #   bot log        log en vivo (Ctrl+C para salir; el bot sigue)
+#   bot asegurar   si esta terminal está en pantalla y el bot no corre en modo rápido, lo (re)arranca
+#                  (pensado para ~/.bashrc: se ejecuta al abrir Termux)
 set -u
 DIR="$HOME/fizzlebot"
 LOG="$DIR/logs/bot.log"
@@ -42,10 +44,24 @@ iniciar() {
   estado
 }
 
+asegurar() {
+  # Solo una terminal visible (top-app) puede dar el modo rápido; por SSH no sirve de nada reiniciar.
+  [ "$(cat /proc/self/cpuset 2>/dev/null)" = "/top-app" ] || return 0
+  local p
+  p=$(pgrep -f "[n]ode src/index.js" | head -1)
+  if [ -n "$p" ] && [ "$(cat "/proc/$p/cpuset" 2>/dev/null)" = "/top-app" ]; then
+    echo "✅ FizzleBot corriendo en modo rápido."
+  else
+    echo "FizzleBot no está en modo rápido: lo arranco desde esta pantalla."
+    iniciar
+  fi
+}
+
 case "${1:-estado}" in
   estado) estado ;;
   iniciar|reiniciar) iniciar ;;
   detener) detener ;;
   log) tail -n 30 -f "$LOG" ;;
-  *) echo "Uso: bot [estado|iniciar|detener|log]" ;;
+  asegurar) asegurar ;;
+  *) echo "Uso: bot [estado|iniciar|detener|log|asegurar]" ;;
 esac
