@@ -16,7 +16,7 @@ async function main() {
   setDebug(config.debug);
   if (config.debug) installStickerInspector(proto, (tree) => log.debug(`Estructura de un sticker recibido:\n${tree}`));
 
-  const tools = createFfmpeg({ ffmpegPath: config.ffmpegPath, ffprobePath: config.ffprobePath, timeoutMs: config.ffmpegTimeoutMs });
+  const tools = createFfmpeg({ ffmpegPath: config.ffmpegPath, ffprobePath: config.ffprobePath, timeoutMs: config.ffmpegTimeoutMs, threads: config.ffmpegThreads });
   log.info(`FFmpeg: ${await tools.assertReady()}`);
 
   const removed = cleanLeftovers();

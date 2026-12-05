@@ -28,6 +28,7 @@ test('config: valores por defecto y limpieza de números', () => {
   assert.equal(c.maxVideoBytes, 16 * 1024 * 1024);
   assert.equal(c.stickerFormat, 'wrapped');
   assert.equal(c.maxQueue, 3);
+  assert.equal(c.ffmpegThreads, 2);
 });
 
 test('config: límites acotados y formato inválido rechazado', () => {
@@ -35,6 +36,8 @@ test('config: límites acotados y formato inválido rechazado', () => {
   assert.equal(loadConfig({ ...ENV, MAX_SECONDS: 'abc' }).maxSeconds, 10);
   assert.throws(() => loadConfig({ ...ENV, STICKER_FORMAT: 'otro' }), /STICKER_FORMAT/);
   assert.throws(() => loadConfig({ ALLOWED_NUMBERS: '123' }), /largo/);
+  assert.equal(loadConfig({ ...ENV, FFMPEG_THREADS: '4' }).ffmpegThreads, 4);
+  assert.equal(loadConfig({ ...ENV, FFMPEG_THREADS: '64' }).ffmpegThreads, 8);
 });
 
 // ---------------------------------------------------------------- logs

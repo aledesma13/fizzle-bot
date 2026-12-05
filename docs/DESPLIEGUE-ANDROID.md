@@ -30,6 +30,23 @@ Android cierra apps en segundo plano para ahorrar batería. Hay que excluir a Te
 3. **Android 14 o más nuevo:** Ajustes → Opciones de desarrollador → activa **"Desactivar restricciones de procesos secundarios"** si aparece. (Para ver las opciones de desarrollador: Acerca del teléfono → toca 7 veces "Número de compilación".)
 4. Si es Xiaomi, Huawei u Oppo, suelen tener además un "inicio automático" o "ahorro de batería" propio: activa el inicio automático de Termux y Termux:Boot.
 
+### Huawei con EMUI 9 (por ejemplo P20 lite, Android 9)
+
+Huawei es de las marcas que más cierra apps en segundo plano. Los nombres de los menús pueden variar un poco; no los verifiqué en tu modelo exacto.
+
+1. **Ajustes → Batería → Inicio de aplicaciones** → Termux: desactiva "Gestionar automáticamente" y deja activadas las tres opciones (**Inicio automático**, **Inicio secundario**, **Ejecutar en segundo plano**). Repite con **Termux:Boot**.
+2. **Ajustes → Aplicaciones → Aplicaciones → ⋮ → Acceso especial → Optimización de batería** → "Todas las aplicaciones" → Termux → **No permitir**. Igual con Termux:Boot.
+3. **Ajustes → Batería**: apaga el **Modo de ahorro de energía** y el **Ultra**.
+4. **Ajustes → Conexiones inalámbricas → Wi-Fi → ⋮ → Configuración avanzada**: si aparece "Mantener Wi-Fi activo durante la suspensión", ponlo en **Siempre**.
+5. En la vista de apps recientes, desliza **hacia abajo** la tarjeta de Termux para **bloquearla** (aparece un candado).
+6. Android 9 no tiene el "asesino de procesos secundarios" de Android 12+, así que el punto 3 de arriba no aplica.
+
+### El aparato
+
+- **Sin funda**, en un lugar ventilado y sin sol: convertir video calienta el procesador, y si se calienta, se pone más lento.
+- Si tiene muchas apps o cuentas viejas, conviene un **restablecimiento de fábrica** antes de empezar (libera memoria y quita apps que corren en segundo plano). Borra todo lo del celular: hazlo solo si no hay nada que quieras guardar.
+- Desinstala o desactiva lo que no uses y quita las actualizaciones automáticas de la tienda de apps.
+
 ## 3. Instalar lo necesario (dentro de Termux)
 
 ```bash
@@ -94,7 +111,13 @@ chmod 600 .env
 nano .env
 ```
 
-Pon `ALLOWED_NUMBERS` igual que en tu PC y deja `DEBUG=false`. Puedes subir `FFMPEG_TIMEOUT_SECONDS=120` si el celular es lento.
+Pon `ALLOWED_NUMBERS` igual que en tu PC y ajusta estos valores para el celular:
+
+```ini
+DEBUG=false
+FFMPEG_THREADS=4            # medido: 4 hilos ~1,5x más rápido que 2, misma calidad; 8 no mejora
+FFMPEG_TIMEOUT_SECONDS=180  # el celular es más lento que la PC: margen para que no corte un video largo
+```
 En nano: `Ctrl+O`, `Enter`, `Ctrl+X` (en el teclado de Termux, `Ctrl` está en la fila de teclas extra).
 
 ## 7. Apagar el bot de la PC

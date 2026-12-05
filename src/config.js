@@ -53,6 +53,7 @@ export function loadConfig(env = process.env, cwd = process.cwd()) {
     maxVideoBytes: number(env.MAX_VIDEO_MB, 16, 1, 64) * 1024 * 1024,
     maxQueue: number(env.MAX_QUEUE, 3, 1, 10),
     ffmpegTimeoutMs: number(env.FFMPEG_TIMEOUT_SECONDS, 60, 10, 300) * 1000,
+    ffmpegThreads: Math.round(number(env.FFMPEG_THREADS, 2, 1, 8)),
     maxMessageAgeSeconds: number(env.MAX_MESSAGE_AGE_SECONDS, 300, 30, 86_400),
     sessionDir: path.resolve(cwd, env.SESSION_DIR || 'session'),
     stickerFormat,
