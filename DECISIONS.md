@@ -113,3 +113,12 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Endurecimiento (compose.yaml):** `read_only`, `/tmp` en tmpfs de 256 MB, `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, 1 GB de RAM, logs rotados. Sin puertos publicados.
 - **Código en GitHub:** repositorio **privado** del usuario (autorizado el 2026-12-03). El servidor lo clona con una deploy key de solo lectura. `.env` y `session/` nunca se suben.
 - **Riesgos:** Oracle puede reclamar máquinas inactivas (CPU p95 < 20 % en 7 días); se mitiga con la guía para recrearla. En la nueva máquina se escanea un QR nuevo: la sesión no se copia.
+
+## D-013 — Servidor en un Android viejo con Termux
+- **Fecha:** 2026-12-05
+- **Estado:** ACORDADA. Guía y script listos; prueba en el celular pendiente.
+- **Motivo:** el registro de Oracle falla repetidamente con "Se ha superado el número máximo de solicitudes". El usuario tiene un Android viejo.
+- **Decisión:** Termux (F-Droid) + `nodejs-lts` + `ffmpeg`. Arranque con `scripts/termux-start.sh` (reinicia si el bot se cae, `termux-wake-lock`, log con rotación simple) y Termux:Boot para encender solo. Código por deploy key de solo lectura.
+- **Verificado:** instalación con `npm ci --omit=dev --omit=peer --ignore-scripts` no instala `sharp` (no compila en Android y el bot no la usa); las 51 pruebas pasan sin ella (Linux/Docker).
+- **No verificado:** que el FFmpeg de Termux traiga libwebp y libopus (el bot lo comprueba al arrancar), la velocidad del celular y que Android no mate el proceso en cada marca.
+- **Oracle (D-012):** queda como opción futura; los archivos Docker siguen sirviendo para cualquier servidor Linux.
