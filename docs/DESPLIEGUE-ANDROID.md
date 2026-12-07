@@ -160,6 +160,9 @@ Instálalo una vez: `ln -sf ~/fizzlebot/scripts/bot $PREFIX/bin/bot`.
 | `bot iniciar` | Lo arranca (o reinicia) en segundo plano |
 | `bot detener` | Lo detiene |
 | `bot log` | Log en vivo (Ctrl+C para salir; el bot sigue) |
+| `bot numeros` | Lista los números autorizados |
+| `bot agregar 8091234567` | Autoriza uno o varios números (809/829/849 sin el 1 también vale) |
+| `bot quitar 18091234567` | Les quita el permiso |
 
 Prueba rápida sin Termux: mándale "hola" al bot por WhatsApp; si responde con instrucciones, está vivo.
 

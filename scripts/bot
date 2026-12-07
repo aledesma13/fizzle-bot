@@ -6,9 +6,13 @@
 #   bot log        log en vivo (Ctrl+C para salir; el bot sigue)
 #   bot asegurar   si esta terminal está en pantalla y el bot no corre en modo rápido, lo (re)arranca
 #                  (pensado para ~/.bashrc: se ejecuta al abrir Termux)
+#   bot numeros            lista los números autorizados
+#   bot agregar 8091234567 [otro ...]   autoriza números (809/829/849 sin el 1 también vale)
+#   bot quitar 18091234567 [otro ...]   les quita el permiso
 set -u
 DIR="$HOME/fizzlebot"
 LOG="$DIR/logs/bot.log"
+ENV="${BOT_ENV:-$DIR/.env}"
 
 # Los patrones con [ ] evitan que pgrep encuentre a este mismo comando.
 pids() { pgrep -f "[t]ermux-start.sh"; pgrep -f "[n]ode src/index.js"; }
@@ -57,11 +61,90 @@ asegurar() {
   fi
 }
 
+# ---- Números autorizados (ALLOWED_NUMBERS en el .env) ----
+lista() { grep -E '^ALLOWED_NUMBERS=' "$ENV" 2>/dev/null | head -1 | cut -d= -f2- | tr -d ' ' | tr ',' '
+' | grep -E '^[0-9]+$'; }
+
+# Deja solo dígitos; a un número dominicano de 10 dígitos (809/829/849) le agrega el 1 del país.
+normalizar() {
+  local n
+  n=$(printf '%s' "$1" | tr -cd '0-9')
+  case "$n" in 809???????|829???????|849???????) n="1$n" ;; esac
+  printf '%s' "$n"
+}
+
+guardar() {
+  # Escribe en un archivo nuevo y lo reemplaza de una vez: si algo falla, el .env viejo queda intacto.
+  local csv tmp
+  csv=$(paste -sd, -)
+  tmp=$(mktemp "$DIR/.env.XXXXXX") || return 1
+  awk -v v="$csv" '/^ALLOWED_NUMBERS=/ { if (!hecho) print "ALLOWED_NUMBERS=" v; hecho = 1; next } { print }
+                   END { if (!hecho) print "ALLOWED_NUMBERS=" v }' "$ENV" > "$tmp" && chmod 600 "$tmp" && mv -f "$tmp" "$ENV"
+}
+
+aplicar() {
+  if [ "$(cat /proc/self/cpuset 2>/dev/null)" = "/top-app" ]; then
+    echo "Reiniciando el bot para que tome los cambios..."
+    iniciar
+  else
+    echo "Para que tome los cambios, abre Termux en pantalla y escribe: bot iniciar"
+  fi
+}
+
+numeros() {
+  local total
+  total=$(lista | wc -l)
+  echo "Números autorizados ($total):"
+  lista | sed 's/^/  /'
+}
+
+agregar() {
+  [ $# -gt 0 ] || { echo "Uso: bot agregar 8091234567 [otro ...]"; return 1; }
+  local actuales nuevos="" n cambios=0
+  actuales=$(lista)
+  for arg in "$@"; do
+    n=$(normalizar "$arg")
+    if [ ${#n} -lt 8 ] || [ ${#n} -gt 15 ]; then echo "❌ $arg: no parece un número (usa código de país + número)."; continue; fi
+    if printf '%s
+%s
+' "$actuales" "$nuevos" | grep -qx "$n"; then echo "• $n ya estaba autorizado."; continue; fi
+    nuevos=$(printf '%s
+%s' "$nuevos" "$n"); cambios=$((cambios + 1)); echo "✅ $n agregado."
+  done
+  [ $cambios -gt 0 ] || return 0
+  printf '%s
+%s
+' "$actuales" "$nuevos" | grep -E '^[0-9]+$' | guardar && aplicar
+}
+
+quitar() {
+  [ $# -gt 0 ] || { echo "Uso: bot quitar 18091234567 [otro ...]"; return 1; }
+  local restantes n cambios=0
+  restantes=$(lista)
+  for arg in "$@"; do
+    n=$(normalizar "$arg")
+    if printf '%s
+' "$restantes" | grep -qx "$n"; then
+      restantes=$(printf '%s
+' "$restantes" | grep -vx "$n"); cambios=$((cambios + 1)); echo "✅ $n quitado."
+    else
+      echo "• $n no estaba en la lista."
+    fi
+  done
+  [ $cambios -gt 0 ] || return 0
+  if [ -z "$(printf '%s' "$restantes" | tr -d '[:space:]')" ]; then echo "❌ No puedo dejar la lista vacía: el bot no arrancaría."; return 1; fi
+  printf '%s
+' "$restantes" | grep -E '^[0-9]+$' | guardar && aplicar
+}
+
 case "${1:-estado}" in
   estado) estado ;;
   iniciar|reiniciar) iniciar ;;
   detener) detener ;;
   log) tail -n 30 -f "$LOG" ;;
   asegurar) asegurar ;;
-  *) echo "Uso: bot [estado|iniciar|detener|log|asegurar]" ;;
+  numeros|números) numeros ;;
+  agregar) shift; agregar "$@" ;;
+  quitar) shift; quitar "$@" ;;
+  *) echo "Uso: bot [estado|iniciar|detener|log|numeros|agregar|quitar|asegurar]" ;;
 esac
