@@ -59,6 +59,11 @@ backup() {
 
 update() {
   git pull --ff-only
+  # Relanza con el bot.sh recién bajado: si el pull lo cambió, esta copia en ejecución es la vieja.
+  exec "$0" _reconstruir
+}
+
+reconstruir() {
   # --pull: base nueva si la hay. --no-cache: vuelve a instalar FFmpeg y demás paquetes de Debian,
   # así cada update trae también sus parches de seguridad (sin esto Docker reutiliza la capa vieja).
   dc build --pull --no-cache
@@ -138,6 +143,7 @@ case "$comando" in
   stop|detener) dc stop ;;
   restart|reiniciar) dc restart && status ;;
   update|actualizar) update ;;
+  _reconstruir) reconstruir ;;
   backup) backup ;;
   numeros|números) numeros ;;
   agregar) agregar "$@" ;;
