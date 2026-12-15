@@ -4,7 +4,7 @@
 #   ./bot.sh status                  ¿corre? ¿conectado a WhatsApp? últimos stickers
 #   ./bot.sh logs                    logs en vivo (Ctrl+C para salir; el bot sigue)
 #   ./bot.sh start | stop | restart
-#   ./bot.sh update                  git pull + reconstruir + arrancar + limpiar imágenes viejas
+#   ./bot.sh update                  git pull + reconstruir sin caché (parches de Debian) + arrancar + limpiar
 #   ./bot.sh backup                  copia de data/ y .env en ~/backups/sticker-sound (guarda las 7 últimas)
 #   ./bot.sh numeros                 lista los números autorizados
 #   ./bot.sh agregar 8091234567 ...  autoriza números (809/829/849 sin el 1 también vale)
@@ -59,7 +59,9 @@ backup() {
 
 update() {
   git pull --ff-only
-  dc build --pull
+  # --pull: base nueva si la hay. --no-cache: vuelve a instalar FFmpeg y demás paquetes de Debian,
+  # así cada update trae también sus parches de seguridad (sin esto Docker reutiliza la capa vieja).
+  dc build --pull --no-cache
   dc up -d
   docker image prune -f >/dev/null
   status
