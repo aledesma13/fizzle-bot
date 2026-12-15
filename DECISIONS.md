@@ -142,7 +142,7 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 
 ## D-016 — Migración a un servidor propio con Docker
 - **Fecha:** 2026-12-15
-- **Estado:** EN CURSO.
+- **Estado:** IMPLEMENTADA. Corte hecho el 2026-12-15; celular detenido con su sesión intacta como respaldo.
 - **Motivo:** el usuario quiere apagar el celular y correr el bot en un servidor propio, más rápido y sin depender de la pantalla encendida.
 - **Decisiones (recomendadas y aprobadas):**
   - **Sesión copiada** del celular al servidor por SSH (sin pasar por el disco de la PC), en vez de un QR nuevo: no hay que re-vincular y la vuelta atrás es inmediata. Nunca dos instancias a la vez.
@@ -151,3 +151,5 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Docker:** base fijada `node:22.24.0-bookworm-slim`; estado en `./data` (bind mount, uid 1000 = usuario `node` del contenedor); sin `ports:`; `read_only`, tmpfs, `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, 1 GB, 3 CPU; healthcheck por archivo (`HEALTH_FILE`, existe solo mientras hay conexión con WhatsApp).
 - **Operación:** `bot.sh` (status, logs, start/stop/restart, update, backup con 7 copias, numeros/agregar/quitar).
 - **Riesgo conocido:** volver al celular con su copia vieja de la sesión puede fallar si WhatsApp ya avanzó el estado de cifrado; en ese caso, QR nuevo.
+- **Imagen base a Debian 13 (2026-12-15):** `node:22.24.0-trixie-slim` (FFmpeg 7.1.6, libwebp 1.5.0) en vez de bookworm (FFmpeg 5.1.9, libwebp 1.2.4). Medido en el servidor con 3 videos de prueba: mismo escalón, mismo peso y mismo tiempo; la calidad la limita el tope de 500 KB, no la versión. Se cambia por soporte de seguridad (Debian estable actual). Dos stickers de baja calidad en el servidor (6 fps res256 y 8 fps res384) coinciden con los del celular (FFmpeg 9.1) para videos de igual duración: son videos difíciles.
+- **Medido en el servidor:** peor caso sintético 18 s con `FFMPEG_THREADS=4` (celular: 62–69 s). Videos reales: 8,8 s → 19,5 s; 10 s → 18,6 s.
