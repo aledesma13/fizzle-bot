@@ -5,3 +5,5 @@ node_modules/
 session/
 *.log
 logs/
+data/
+.deploy/

@@ -64,5 +64,6 @@ export function loadConfig(env = process.env, cwd = process.cwd()) {
     ffmpegPath: env.FFMPEG_PATH || 'ffmpeg',
     ffprobePath: env.FFPROBE_PATH || 'ffprobe',
     debug: flag(env.DEBUG, false),
+    healthFile: String(env.HEALTH_FILE ?? '').trim() || null,
   });
 }

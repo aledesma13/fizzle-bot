@@ -1,5 +1,7 @@
 # Desplegar FizzleBot en Oracle Cloud (gratis)
 
+> **Nota (2026-12-15):** no se usó (el registro de Oracle falló). `compose.yaml` ahora guarda la sesión en `./data` en vez de un volumen con nombre; los comandos actuales están en `bot.sh`.
+
 Al terminar tendrás el bot corriendo 24/7 en un servidor de Oracle, sin depender de tu PC.
 Tiempo estimado: 45–60 minutos la primera vez.
 

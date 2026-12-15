@@ -4,7 +4,8 @@
 #   docker build --target test .                     -> corre todas las pruebas dentro de la imagen
 
 # ---- Base: Node 22 + FFmpeg + dependencias de producción ----
-FROM node:22-bookworm-slim AS base
+# Versión exacta (no "latest" ni "22"): una reconstrucción da siempre la misma base. Para subirla, cambia este número.
+FROM node:22.24.0-bookworm-slim AS base
 
 # FFmpeg de Debian (trae libwebp y libopus). tini reenvía las señales para que el cierre ordenado funcione.
 RUN apt-get update \

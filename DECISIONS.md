@@ -139,3 +139,15 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Descartado:** codificar intentos en paralelo (implementado y medido en el celular: más lento, 90 s contra 71 s en el peor caso, porque los intentos se pelean por los mismos núcleos lentos). Se eliminó el código a pedido del usuario.
 - **Decisión:** arrancar el bot con `bot iniciar` desde Termux en pantalla. Termux:Boot sigue como respaldo tras un reinicio (modo lento hasta que se reinicie desde la pantalla). Atajo `scripts/bot` (estado, iniciar, detener, log).
 - **Pendiente:** verificar que `top-app` se mantiene con la pantalla apagada.
+
+## D-016 — Migración a un servidor propio con Docker
+- **Fecha:** 2026-12-15
+- **Estado:** EN CURSO.
+- **Motivo:** el usuario quiere apagar el celular y correr el bot en un servidor propio, más rápido y sin depender de la pantalla encendida.
+- **Decisiones (recomendadas y aprobadas):**
+  - **Sesión copiada** del celular al servidor por SSH (sin pasar por el disco de la PC), en vez de un QR nuevo: no hay que re-vincular y la vuelta atrás es inmediata. Nunca dos instancias a la vez.
+  - **Deploy key de solo lectura** en GitHub para que `./bot.sh update` haga `git pull` desde el servidor. La llave vive en `.deploy/`, fuera de git (no se toca `~/.ssh` del servidor).
+  - En el celular se desactivan (sin borrar) Termux:Boot y las líneas `bot asegurar` del `.bashrc`, que lo arrancarían solo.
+- **Docker:** base fijada `node:22.24.0-bookworm-slim`; estado en `./data` (bind mount, uid 1000 = usuario `node` del contenedor); sin `ports:`; `read_only`, tmpfs, `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, 1 GB, 3 CPU; healthcheck por archivo (`HEALTH_FILE`, existe solo mientras hay conexión con WhatsApp).
+- **Operación:** `bot.sh` (status, logs, start/stop/restart, update, backup con 7 copias, numeros/agregar/quitar).
+- **Riesgo conocido:** volver al celular con su copia vieja de la sesión puede fallar si WhatsApp ya avanzó el estado de cifrado; en ese caso, QR nuevo.

@@ -81,7 +81,11 @@ El bot reacciona con ⏳ mientras trabaja. Si el video se pasa de 10 s por menos
 
 `STICKER_FIT=fill` o `full` en el `.env` fija un modo por defecto distinto de `auto`. El pie del video sigue mandando.
 
-## Servidor 24/7 en un Android viejo (Termux, gratis)
+## Servidor 24/7 propio (Docker)
+
+`./bot.sh` maneja el bot: estado, logs, actualización, backups y números autorizados.
+
+## Servidor 24/7 en un Android viejo (Termux, gratis) — despliegue anterior
 
 Guía paso a paso en [docs/DESPLIEGUE-ANDROID.md](docs/DESPLIEGUE-ANDROID.md). El celular queda enchufado en casa; `scripts/termux-start.sh` mantiene el bot vivo y Termux:Boot lo arranca al encender.
 

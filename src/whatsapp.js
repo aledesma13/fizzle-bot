@@ -6,6 +6,7 @@
  * - Pregunta a WhatsApp Web su versión actual: con una versión vieja WhatsApp responde error 405
  *   (idea de whatsapp-figurinhas-com-som, MIT, © 2026 Gabriel Fonseca Silva).
  * - Guarda en memoria (no en disco) los últimos mensajes enviados: WhatsApp a veces pide reenviarlos.
+ * - Opcional: mantiene un archivo que existe solo mientras está conectado (para el healthcheck de Docker).
  */
 import fs from 'node:fs';
 import qrcode from 'qrcode-terminal';
@@ -54,8 +55,23 @@ async function currentVersion() {
  * @param {{ sessionDir: string, onMessage: (message: any) => void }} options
  * @returns {{ current: () => any, remember: (id: string, content: any) => void, stop: () => void }}
  */
-export function connect({ sessionDir, onMessage }) {
+/**
+ * Marca de salud: el archivo existe solo mientras hay conexión con WhatsApp. Sin `file`, no hace nada.
+ * Nunca lanza: un fallo aquí no debe tumbar la conexión.
+ */
+export function markHealth(file, connected) {
+  if (!file) return;
+  try {
+    if (connected) fs.writeFileSync(file, `${new Date().toISOString()}\n`, { mode: 0o600 });
+    else fs.rmSync(file, { force: true });
+  } catch (error) {
+    log.warn(`No pude actualizar el archivo de salud (${error.code ?? error.message}).`);
+  }
+}
+
+export function connect({ sessionDir, onMessage, healthFile = null }) {
   fs.mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
+  markHealth(healthFile, false);
   const logger = silentLogger();
   const sent = new Map();
   let socket = null;
@@ -91,9 +107,11 @@ export function connect({ sessionDir, onMessage }) {
       }
       if (connection === 'open') {
         attempt = 0;
+        markHealth(healthFile, true);
         log.info('Conectado a WhatsApp.');
       }
       if (connection === 'close') {
+        markHealth(healthFile, false);
         const plan = planAfterClose(lastDisconnect?.error?.output?.statusCode);
         if (plan.action === 'stop') {
           stopped = true;
@@ -126,6 +144,7 @@ export function connect({ sessionDir, onMessage }) {
     remember,
     stop: () => {
       stopped = true;
+      markHealth(healthFile, false);
       socket?.end?.(undefined);
     },
   };

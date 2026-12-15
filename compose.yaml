@@ -1,20 +1,23 @@
-# Arranque en el servidor:  docker compose up -d --build
-# Ver logs (y el QR la primera vez):  docker compose logs -f
+# FizzleBot (sticker-sound) en Docker.
+#   ./bot.sh start | stop | restart | logs | status | update | backup
+#
+# El bot solo hace conexiones SALIENTES a WhatsApp (websocket): no publica ningún puerto.
 services:
   bot:
     build:
       context: .
       target: runtime
-    image: fizzlebot:latest
-    container_name: fizzlebot
-    restart: unless-stopped          # vuelve solo si se cae o si el servidor se reinicia
-    env_file: .env                    # tus números y ajustes; nunca entra en la imagen
+    image: sticker-sound:local        # imagen construida aquí; la base está fijada en el Dockerfile
+    container_name: sticker-sound
+    restart: unless-stopped           # vuelve solo tras un apagón o un reinicio del servidor
+    env_file: .env                    # números y ajustes; chmod 600, nunca en git ni en la imagen
     environment:
       SESSION_DIR: /data/session
+      HEALTH_FILE: /tmp/fizzlebot-connected
     volumes:
-      - session:/data                 # la sesión sobrevive a reinicios y actualizaciones
+      - ./data:/data                  # todo el estado: la sesión de WhatsApp (data/session)
     # --- Endurecimiento: permisos mínimos ---
-    read_only: true                   # el sistema de archivos del contenedor es de solo lectura
+    read_only: true                   # sistema de archivos de solo lectura
     tmpfs:
       - /tmp:size=256m,mode=1777      # videos temporales en memoria: desaparecen al reiniciar
     cap_drop: [ALL]
@@ -22,11 +25,11 @@ services:
       - no-new-privileges:true
     pids_limit: 128
     mem_limit: 1g
-    logging:
-      driver: json-file
-      options:
-        max-size: 5m
-        max-file: "3"
-
-volumes:
-  session:
+    cpus: 3.0                         # de 4 hilos, deja 1 libre para el sistema
+    healthcheck:
+      # El bot crea este archivo al conectarse a WhatsApp y lo borra al desconectarse.
+      test: ["CMD", "test", "-f", "/tmp/fizzlebot-connected"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s

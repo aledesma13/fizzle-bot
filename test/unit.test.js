@@ -11,7 +11,7 @@ import { maskJid, silentLogger } from '../src/log.js';
 import { SAFE_INPUT_ARGS } from '../src/ffmpeg.js';
 import { UserError, checkVideo, effectiveFps, extractAudio, makeSticker, parseRate, parseWebp, stepsToSkip, QUALITY_LADDER } from '../src/media.js';
 import { TEMP_PREFIX, classify, cleanLeftovers, createQueue, saveLimited, senderPhone } from '../src/bot.js';
-import { backoffMs, planAfterClose } from '../src/whatsapp.js';
+import { backoffMs, markHealth, planAfterClose } from '../src/whatsapp.js';
 
 const ENV = { ALLOWED_NUMBERS: '5491122334455' };
 
@@ -278,6 +278,22 @@ test('webp: el salto nunca se pasa del último escalón ni entra en bucle', asyn
 });
 
 // ---------------------------------------------------------------- conexión
+test('salud: el archivo existe solo mientras hay conexión, y sin ruta no hace nada', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sst-health-'));
+  const file = path.join(dir, 'conectado');
+  try {
+    markHealth(file, true);
+    assert.ok(fs.existsSync(file));
+    markHealth(file, false);
+    assert.ok(!fs.existsSync(file));
+    markHealth(file, false); // borrar dos veces no falla
+    markHealth(null, true);  // sin ruta: no hace nada
+    markHealth(path.join(dir, 'no', 'existe', 'x'), true); // carpeta inexistente: avisa pero no lanza
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('conexión: espera exponencial con tope', () => {
   assert.equal(backoffMs(0, () => 0.5), 1000);
   assert.equal(backoffMs(3, () => 0.5), 8000);

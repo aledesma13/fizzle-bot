@@ -26,7 +26,7 @@ async function main() {
     `${Math.round(config.maxVideoBytes / 1048576)} MB. Formato: ${config.stickerFormat}.`);
 
   let bot;
-  const connection = connect({ sessionDir: config.sessionDir, onMessage: (message) => bot.onMessage(message) });
+  const connection = connect({ sessionDir: config.sessionDir, healthFile: config.healthFile, onMessage: (message) => bot.onMessage(message) });
   bot = createBot(config, tools, connection);
 
   const shutdown = async (signal) => {
