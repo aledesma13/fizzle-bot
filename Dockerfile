@@ -27,6 +27,11 @@ RUN npm test
 
 # ---- Final: lo que corre en el servidor ----
 FROM base AS runtime
+# npm y yarn solo hacen falta para construir. El bot no los usa y traían vulnerabilidades propias (Trivy).
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && node --version
 # /data guarda la sesión de WhatsApp (volumen). El usuario "node" no es root.
 RUN mkdir -p /data/session && chown -R node:node /data && chmod 700 /data/session
 USER node
