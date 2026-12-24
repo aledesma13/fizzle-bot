@@ -10,6 +10,8 @@ services:
     image: sticker-sound:local        # imagen construida aquí; la base está fijada en el Dockerfile
     container_name: sticker-sound
     restart: unless-stopped           # vuelve solo tras un apagón o un reinicio del servidor
+    labels:
+      diun.enable: "false"            # imagen construida aquí: no existe en ningún registro que vigilar
     env_file: .env                    # números y ajustes; chmod 600, nunca en git ni en la imagen
     environment:
       SESSION_DIR: /data/session
