@@ -153,3 +153,12 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Riesgo conocido:** volver al celular con su copia vieja de la sesión puede fallar si WhatsApp ya avanzó el estado de cifrado; en ese caso, QR nuevo.
 - **Imagen base a Debian 13 (2026-12-15):** `node:22.24.0-trixie-slim` (FFmpeg 7.1.6, libwebp 1.5.0) en vez de bookworm (FFmpeg 5.1.9, libwebp 1.2.4). Medido en el servidor con 3 videos de prueba: mismo escalón, mismo peso y mismo tiempo; la calidad la limita el tope de 500 KB, no la versión. Se cambia por soporte de seguridad (Debian estable actual). Dos stickers de baja calidad en el servidor (6 fps res256 y 8 fps res384) coinciden con los del celular (FFmpeg 9.1) para videos de igual duración: son videos difíciles.
 - **Medido en el servidor:** peor caso sintético 18 s con `FFMPEG_THREADS=4` (celular: 62–69 s). Videos reales: 8,8 s → 19,5 s; 10 s → 18,6 s.
+
+## D-017 — Baileys 7.0.0 → 7.2.4 por seguridad
+- **Fecha:** 2026-12-24
+- **Estado:** PROBADA fuera del servidor. Falta desplegar y enviar un video real.
+- **Motivo:** 7.0.2 (2026-12-04) y 7.2.2 corrigen avisos de seguridad de Baileys, entre ellos caídas del proceso provocadas a distancia y reenvío de mensajes recibidos como propios. `npm audit` y Dependabot no los mostraban: hay que mirar también las notas de versión de Baileys.
+- **Verificado:** las 53 pruebas pasan. Los bytes del sticker con sonido son idénticos en 7.0.0 y 7.2.4 (formatos `wrapped` y `simple`, y la copia a los otros dispositivos). Baileys ya entiende el formato `wrapped` como `audioStickerMessage`. La sesión usa los mismos nombres de archivo; ahora guarda además una copia `.bak` de cada uno.
+- **Cambio en el código:** el diagnóstico (solo `DEBUG=true`) veía dos veces un mismo sticker, porque el decodificador nuevo entra en el mensaje de adentro. Se avisa una sola vez.
+- **Se mantiene el codificador propio** en vez del envío nativo: así este cambio es solo de seguridad. Pasar al nativo queda como mejora aparte.
+- **Vuelta atrás:** volver al commit anterior y reconstruir; la copia de la sesión es el último recurso.

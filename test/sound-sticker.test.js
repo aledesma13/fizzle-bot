@@ -47,6 +47,15 @@ test('formato simple: Message 26 sticker -> 26 audio', () => {
   assert.equal(proto.Message.AudioMessage.decode(field(bytes, 26)).url, audio.url);
 });
 
+test('Baileys entiende nuestro sticker: el formato wrapped es su audioStickerMessage', () => {
+  installEncoder();
+  const encoded = proto.Message.encode({ stickerMessage: sticker, [SOUND_MARK]: buildMark('wrapped', sticker, audio) }).finish();
+  const decoded = proto.Message.decode(encoded).audioStickerMessage?.message?.stickerMessage;
+  assert.equal(decoded?.url, sticker.url);
+  assert.equal(decoded?.audioMessage?.url, audio.url);
+  assert.equal(decoded?.audioMessage?.seconds, 3);
+});
+
 test('codificador: solo cambia los mensajes marcados', () => {
   const plain = { conversation: 'hola' };
   const before = Buffer.from(proto.Message.encode(plain).finish());

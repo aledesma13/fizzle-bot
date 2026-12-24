@@ -1,8 +1,9 @@
 /**
  * Envío del sticker con sonido.
  *
- * WhatsApp guarda el sonido como un AudioMessage DENTRO del StickerMessage (campo 26). Ese campo no existe en el
- * protobuf de Baileys 7.0.0, así que armamos esos bytes a mano y cambiamos `proto.Message.encode` para que, SOLO en
+ * WhatsApp guarda el sonido como un AudioMessage DENTRO del StickerMessage (campo 26). Baileys lo trae de fábrica
+ * desde la serie 7.2 (`audioStickerMessage`); este código es anterior y sigue enviando exactamente los mismos bytes
+ * (D-017). Armamos esos bytes a mano y cambiamos `proto.Message.encode` para que, SOLO en
  * los mensajes que marcamos, los escriba. Todos los demás mensajes pasan intactos por el codificador original.
  *
  * Dos formatos (configurable con STICKER_FORMAT, se decide con la prueba en un teléfono real):
@@ -23,8 +24,8 @@ import { createCipheriv, createHash, createHmac, timingSafeEqual } from 'node:cr
 import { generateWAMessageFromContent, getMediaKeys, prepareWAMessageMedia, proto } from '@whiskeysockets/baileys';
 
 const FIELD_STICKER = 26;        // Message.stickerMessage
-const FIELD_STICKER_AUDIO = 26;  // StickerMessage.<audio> (no existe en el proto de Baileys)
-const FIELD_WRAPPER = 134;       // Message.<FutureProofMessage del sticker con sonido> (tampoco existe)
+const FIELD_STICKER_AUDIO = 26;  // StickerMessage.audioMessage
+const FIELD_WRAPPER = 134;       // Message.audioStickerMessage (FutureProofMessage)
 const FIELD_FUTURE_PROOF = 1;    // FutureProofMessage.message
 const SIDECAR_CHUNK = 64 * 1024;
 const AUDIO_MIMETYPE = 'audio/ogg; codecs=opus';

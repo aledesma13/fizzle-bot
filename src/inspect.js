@@ -74,11 +74,24 @@ const SOUND_WRAPPER_FIELD = 134;
 /**
  * Envuelve `proto.Message.decode` para avisar (vía `onSticker`) cuando llega un sticker, con su árbol crudo.
  * No cambia el resultado del decodificador.
+ *
+ * Un sticker con sonido es un mensaje dentro de otro. Desde Baileys 7.2 el decodificador entra también en el
+ * de adentro, así que el mismo sticker pasaría dos veces: se avisa una sola, con el mensaje más externo.
  */
 export function installStickerInspector(proto, onSticker) {
   const original = proto.Message.decode;
+  let depth = 0;
+  let found = []; // stickers vistos en los mensajes anidados del que se está decodificando
   proto.Message.decode = function decode(...args) {
-    const message = original.apply(proto.Message, args);
+    if (depth === 0) found = [];
+    const before = found.length;
+    let message;
+    depth++;
+    try {
+      message = original.apply(proto.Message, args);
+    } finally {
+      depth--;
+    }
     try {
       const [source, length] = args;
       let bytes;
@@ -86,10 +99,12 @@ export function installStickerInspector(proto, onSticker) {
       else if (source?.buf && typeof length === 'number') bytes = source.buf.subarray(source.pos - length, source.pos);
       if (bytes) {
         const top = rawFields(Buffer.from(bytes)) ?? [];
-        if (top.some((f) => f.field === STICKER_FIELD || f.field === SOUND_WRAPPER_FIELD) && (message.stickerMessage || top.some((f) => f.field === SOUND_WRAPPER_FIELD))) {
-          onSticker(describeRaw(Buffer.from(bytes)));
+        const wrapped = top.some((f) => f.field === SOUND_WRAPPER_FIELD);
+        if (wrapped || (message.stickerMessage && top.some((f) => f.field === STICKER_FIELD))) {
+          found.splice(before, Infinity, Buffer.from(bytes)); // reemplaza a los de adentro
         }
       }
+      if (depth === 0) for (const sticker of found) onSticker(describeRaw(sticker));
     } catch { /* el diagnóstico nunca debe romper la recepción */ }
     return message;
   };
