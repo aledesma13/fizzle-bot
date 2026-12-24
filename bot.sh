@@ -58,6 +58,7 @@ backup() {
 }
 
 update() {
+  umask 022   # el contenedor corre con otro usuario: el código debe quedar legible
   git pull --ff-only
   # Relanza con el bot.sh recién bajado: si el pull lo cambió, esta copia en ejecución es la vieja.
   exec "$0" _reconstruir

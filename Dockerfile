@@ -17,6 +17,8 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY src ./src
+# COPY conserva los permisos del servidor. Si el código se bajó con "umask 077", el usuario "node" no podría leerlo.
+RUN chmod -R a+rX package.json package-lock.json src
 
 # ---- Pruebas: unitarias e integración con el FFmpeg real de la imagen ----
 FROM base AS test
