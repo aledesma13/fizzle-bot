@@ -1,0 +1,33 @@
+# Dependabot: GitHub revisa cada lunes si hay versiones nuevas y abre un pull request.
+# Solo avisa: nada se aplica hasta que el mantenedor hace el merge y actualiza el servidor.
+version: 2
+updates:
+  # Librerías de Node (Baileys, qrcode-terminal)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Santo_Domingo
+    open-pull-requests-limit: 5
+    # Los saltos de versión mayor se deciden a mano.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Dependencias"
+
+  # Imagen base del Dockerfile (node:22.x). No salta a otra versión mayor de Node.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Santo_Domingo
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Docker"
