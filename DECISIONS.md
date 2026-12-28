@@ -162,3 +162,10 @@ Estados: `PROPUESTA` (pendiente de tu decisión) · `ACORDADA` · `IMPLEMENTADA`
 - **Cambio en el código:** el diagnóstico (solo `DEBUG=true`) veía dos veces un mismo sticker, porque el decodificador nuevo entra en el mensaje de adentro. Se avisa una sola vez.
 - **Se mantiene el codificador propio** en vez del envío nativo: así este cambio es solo de seguridad. Pasar al nativo queda como mejora aparte.
 - **Vuelta atrás:** volver al commit anterior y reconstruir; la copia de la sesión es el último recurso.
+
+## D-018 — Baileys 7.2.4 → 7.3.1 por seguridad
+- **Fecha:** 2026-12-28
+- **Estado:** PROBADA fuera del servidor. Falta desplegar y enviar un video real.
+- **Motivo:** 7.3.1 (2026-12-25) corrige 6 avisos de Baileys (4 medios, 2 bajos) que afectan a 7.3.0 y anteriores. Dependabot proponía 7.3.0, todavía afectada.
+- **Verificado:** las 53 pruebas pasan. Los bytes del sticker con sonido son idénticos en 7.2.4 y 7.3.1 (`wrapped` y `simple`). Baileys calcula ahora el `streamingSidecar` del audio y su último bloque difiere del que arma el bot; el bot sigue enviando el suyo, así que el mensaje no cambia. Pendiente de estudiar cuál es el correcto. Según sus notas no hace falta volver a escanear el QR.
+- **Vuelta atrás:** volver al commit anterior y reconstruir.
