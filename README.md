@@ -1,8 +1,10 @@
-# Sound Sticker Bot
+# FizzleBot
 
 Bot personal de WhatsApp: le envías un video y te devuelve un **sticker animado con el sonido del video integrado**.
 
-> Estado: MVP. Pruebas automáticas OK (36/36, con FFmpeg real). Falta la prueba real en un teléfono.
+> Estado: en uso personal. 53 pruebas automáticas (con FFmpeg real) y stickers con sonido probados en un teléfono.
+>
+> Proyecto independiente, sin relación con WhatsApp ni Meta. Usa una conexión no oficial: lee [Riesgos](#riesgos-y-limitaciones-conocidas) antes de instalarlo.
 
 ## Cómo funciona
 
@@ -37,7 +39,7 @@ WhatsApp no ofrece una forma oficial de enviar stickers con sonido: `src/sound-s
 
 ## Requisitos
 
-- **Node.js 22** (en esta PC ya está en Volta; la carpeta lo selecciona sola).
+- **Node.js 22**.
 - **FFmpeg** con `libwebp` y `libopus`. En Windows:
   ```powershell
   winget install Gyan.FFmpeg
@@ -46,6 +48,14 @@ WhatsApp no ofrece una forma oficial de enviar stickers con sonido: `src/sound-s
 - Un **número de WhatsApp para el bot**, distinto del tuyo (ver "Riesgos").
 
 ## Instalación
+
+```powershell
+git clone https://github.com/aledesma13/fizzle-bot.git
+```
+
+```powershell
+cd fizzle-bot
+```
 
 ```powershell
 npm ci --ignore-scripts
@@ -110,7 +120,7 @@ npm test
 - **Unitarias** (`test/unit.test.js`, `test/bot.test.js`): reglas, autorización, cola, límites, limpieza, reconexión. Sin red.
 - **Formato** (`test/sound-sticker.test.js`): arma el mensaje con el protobuf y el cifrado reales de Baileys usando un WhatsApp falso.
 - **Integración** (`test/media.integration.test.js`): FFmpeg real con videos generados. Se omiten si FFmpeg no está instalado.
-- **Real con WhatsApp**: manual, con tu autorización (Etapa 4).
+- **Real con WhatsApp**: manual.
 
 ## Seguridad
 
@@ -121,7 +131,7 @@ npm test
 - No se guarda ningún video, audio ni sticker. Lo único en disco es la sesión de WhatsApp.
 - **`session/` equivale a tu cuenta iniciada.** No la compartas, no la subas a GitHub (ya está en `.gitignore`).
 
-## Consumo medido (esta PC, 16 núcleos, FFmpeg limitado a 2 hilos)
+## Consumo medido (PC de desarrollo, 16 núcleos, FFmpeg limitado a 2 hilos)
 
 | Video (vertical 720×1280, con audio) | Tiempo de conversión | Sticker | Audio |
 |---|---:|---:|---:|
@@ -138,5 +148,9 @@ npm test
 
 - Baileys no es oficial: WhatsApp puede **bloquear el número del bot**. Usa un número secundario.
 - El formato del sticker con sonido es ingeniería inversa: una actualización de WhatsApp puede romperlo.
-- Sin verificar todavía: que el sonido se reproduzca en Android, iPhone y WhatsApp Web/Desktop.
+- El sonido se comprobó en un teléfono real; falta verificarlo por separado en Android, iPhone y WhatsApp Web/Desktop.
 - Videos que no sean MP4/MOV se rechazan (WhatsApp envía los videos como MP4).
+
+## Créditos y licencia
+
+Licencia [MIT](LICENSE). Reutiliza código de tres proyectos MIT: whatsapp-sound-sticker-bot, whatsapp-figurinhas-com-som y wa-sound-sticker. El detalle y sus avisos están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

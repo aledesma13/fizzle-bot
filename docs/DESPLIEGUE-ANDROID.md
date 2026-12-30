@@ -2,7 +2,7 @@
 
 El celular queda en casa, enchufado y con Wi-Fi, como un mini servidor. Es gratis y no necesita cuentas ni tarjetas.
 
-> **Estado:** esta guía no se ha probado en un celular real todavía. Cada paso dice qué deberías ver; si algo no coincide, para ahí y revisa el error.
+> **Estado:** probada en un Huawei P20 lite (Android 9). En otros celulares los menús pueden variar; si algo no coincide, para ahí y revisa el error.
 > **Nunca** compartas en un chat la carpeta `session/`, el `.env` con datos reales, claves SSH privadas ni códigos de verificación.
 
 ## Qué necesitas
@@ -10,7 +10,7 @@ El celular queda en casa, enchufado y con Wi-Fi, como un mini servidor. Es grati
 - Un Android **7 o más nuevo** (Ajustes → Acerca del teléfono → Versión de Android).
 - Unos **2 GB libres** de almacenamiento.
 - Cargador y Wi-Fi de casa.
-- Este celular **no** es el principal del WhatsApp del bot: el bot se vincula como dispositivo, igual que en tu PC. El celular con WhatsApp Business se sigue abriendo de vez en cuando (ver la nota de 14 días en el README).
+- Este celular **no** es el principal del WhatsApp del bot: el bot se vincula como dispositivo, igual que en tu PC. El celular con WhatsApp Business se sigue abriendo de vez en cuando.
 
 ## 1. Instalar Termux (desde F-Droid, no desde Play Store)
 
@@ -79,22 +79,9 @@ ssh -p 8022 USUARIO@IP_DEL_CELULAR
 
 Solo funciona dentro de tu Wi-Fi de casa: el puerto no queda abierto a internet.
 
-## 5. Bajar el código (deploy key de solo lectura)
+## 5. Bajar el código
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/github_fizzlebot -N "" -C fizzlebot-android
-cat ~/.ssh/github_fizzlebot.pub
-```
-
-En GitHub: repositorio **fizzlebot** → Settings → **Deploy keys** → **Add deploy key**. Título `android`, pega la línea, **sin** marcar "Allow write access".
-
-```bash
-cat >> ~/.ssh/config <<'EOF'
-Host github.com
-  IdentityFile ~/.ssh/github_fizzlebot
-  IdentitiesOnly yes
-EOF
-chmod 600 ~/.ssh/config
 git clone https://github.com/aledesma13/fizzle-bot.git fizzlebot
 cd fizzlebot
 npm ci --omit=dev --omit=peer --ignore-scripts
@@ -177,7 +164,7 @@ Android reparte los núcleos según de dónde nace cada proceso, y sin root no s
 
 Medido en un Huawei P20 lite. El sticker sale idéntico; solo cambia el tiempo. Por eso, después de reiniciar el celular (Termux:Boot lo arranca en modo lento), abre Termux y escribe `bot iniciar`. `bot` te dice en qué modo está.
 
-Actualizar: desde la PC se envía el código con `git push celular main`; luego `bot iniciar` en el celular.
+Actualizar: `cd ~/fizzlebot && git pull`; luego `bot iniciar` en el celular.
 
 ## Seguridad en el celular
 
@@ -191,4 +178,4 @@ Actualizar: desde la PC se envía el código con `git push celular main`; luego 
 
 - Depende de la luz y el internet de tu casa. Tras un apagón, el bot vuelve solo cuando el celular enciende (paso 9).
 - Batería siempre enchufada: un celular viejo puede hincharse con los años. Si notas la batería abultada, desconéctalo y retíralo.
-- La velocidad depende del celular; no está medida.
+- La velocidad depende del celular.

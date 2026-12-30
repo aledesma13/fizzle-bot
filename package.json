@@ -2,6 +2,7 @@
   "name": "sound-sticker-bot",
   "version": "0.1.0",
   "private": true,
+  "repository": "github:aledesma13/fizzle-bot",
   "description": "Bot personal de WhatsApp que convierte videos en stickers animados con sonido.",
   "type": "module",
   "main": "src/index.js",

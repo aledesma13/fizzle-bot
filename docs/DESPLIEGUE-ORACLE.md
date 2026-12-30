@@ -82,26 +82,9 @@ docker compose version
 
 `unattended-upgrades` instala solo las actualizaciones de seguridad de Ubuntu.
 
-## 6. Bajar el código desde tu GitHub privado
-
-Usaremos una **deploy key**: una llave que solo sirve para *leer* este repositorio. Si alguien entrara al servidor, no podría tocar el resto de tu cuenta de GitHub.
+## 6. Bajar el código
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/github_fizzlebot -N "" -C fizzlebot-oracle
-cat ~/.ssh/github_fizzlebot.pub
-```
-
-Copia esa línea y ve a GitHub: repositorio **fizzlebot** → **Settings** → **Deploy keys** → **Add deploy key**. Ponle de título `oracle`, pega la línea y deja **Allow write access desmarcado**.
-
-De vuelta en el servidor:
-
-```bash
-cat >> ~/.ssh/config <<'EOF'
-Host github.com
-  IdentityFile ~/.ssh/github_fizzlebot
-  IdentitiesOnly yes
-EOF
-chmod 600 ~/.ssh/config
 git clone https://github.com/aledesma13/fizzle-bot.git fizzlebot
 cd fizzlebot
 ```
@@ -149,7 +132,7 @@ Si el servidor se reinicia, el bot vuelve solo (`restart: unless-stopped`).
 
 ## 11. Si Oracle reclama o borra la máquina
 
-1. Repite los pasos 3 a 9. La deploy key de GitHub hay que crearla de nuevo (paso 6) y borrar la vieja en GitHub.
+1. Repite los pasos 3 a 9.
 2. En el teléfono del bot, desvincula el dispositivo viejo.
 
 ## Seguridad: qué protege esta configuración
